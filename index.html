@@ -122,8 +122,10 @@
     min-height:44px;padding:10px 22px;border-radius:999px;
     font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;
     border:1px solid var(--ink);
-    transition:background .15s ease,color .15s ease,border-color .15s ease;
+    transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease;
   }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.98)}
   .btn.solid{background:var(--ink);color:var(--bg)}
   .btn.solid:hover{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.line{background:transparent;color:var(--ink)}
@@ -159,6 +161,8 @@
     font-weight:800;letter-spacing:-.035em;max-width:18em;
   }
   .hero h1 .hl{color:var(--accent)}
+  .hero h1 .line{display:block;overflow:hidden;padding-block:.09em;margin-block:-.09em}
+  .hero h1 .line-in{display:block;will-change:transform}
   .hero-sub{margin:32px 0 0;max-width:600px;font-size:17.5px;color:var(--muted)}
   .hero-sub strong{color:var(--ink);font-weight:700}
   .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
@@ -270,15 +274,27 @@
 
   /* ---------- work ---------- */
   .work-grid{
-    display:grid;grid-template-columns:1fr 1fr;
+    display:grid;grid-template-columns:repeat(12,1fr);
     gap:clamp(40px,5vw,64px) clamp(24px,3.5vw,44px);
+    align-items:start;
   }
+  .work-item:nth-child(1){grid-column:span 7}
+  .work-item:nth-child(2){grid-column:span 5}
+  .work-item:nth-child(3){grid-column:span 5}
+  .work-item:nth-child(4){grid-column:span 7}
+  .work-item:nth-child(5){grid-column:span 7}
+  .work-item:nth-child(1) .thumb,.work-item:nth-child(4) .thumb,.work-item:nth-child(5) .thumb{aspect-ratio:16/10}
+  .work-grid .work-note{grid-column:span 5;align-self:end;margin-top:0;padding-bottom:6px}
   .work-item .thumb{
     background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;
     aspect-ratio:4/3;
   }
   .work-item .thumb img{
     display:block;width:100%;height:100%;object-fit:cover;object-position:top center;
+    transition:transform .6s cubic-bezier(.22,1,.36,1);
+  }
+  @media (hover:hover) and (min-width:901px){
+    .work-item:hover .thumb img{transform:scale(1.04)}
   }
   .work-item .thumb.fit img{object-fit:contain;object-position:center}
   .work-cap{
@@ -383,6 +399,28 @@
   .footer-in a:hover{color:var(--ink)}
   .footer-in .copy{margin-left:auto}
 
+  /* ---------- top button ---------- */
+  .top-btn{
+    position:fixed;z-index:49;
+    right:clamp(16px,3vw,32px);
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:48px;height:48px;border-radius:999px;
+    border:1px solid var(--ink);background:var(--ink);color:var(--bg);
+    font-size:19px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease;
+  }
+  .top-btn[hidden]{display:none}
+  .top-btn.show{animation:top-in .22s ease}
+  @keyframes top-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .top-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px)}
+  .top-btn:active{transform:scale(.96)}
+  @media (prefers-reduced-motion: reduce){
+    .btn,.top-btn,.work-item .thumb img{transition:none}
+    .top-btn.show{animation:none}
+    .btn:hover,.top-btn:hover{transform:none}
+  }
+
   /* ---------- mobile ---------- */
   @media (max-width:900px){
     nav.main{display:none}
@@ -418,6 +456,9 @@
     .blk .big{font-size:15.5px}
     .blk.photo{height:84px}
     .work-grid{grid-template-columns:1fr}
+    .work-item:nth-child(n),.work-grid .work-note{grid-column:auto}
+    .work-item:nth-child(n) .thumb{aspect-ratio:4/3}
+    .work-grid .work-note{margin-top:0}
     .work-cap{flex-wrap:wrap;row-gap:2px}
     .svc-head{display:none}
     .svc-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:24px 0}
@@ -510,7 +551,7 @@
   <section class="hero">
     <div class="wrap">
       <p class="hero-kicker">상세페이지 디자인 · 카페24 자사몰 제작</p>
-      <h1>상세페이지부터 자사몰 전체까지, <br><span class="hl">팔리는 화면</span>을 만듭니다.</h1>
+      <h1><span class="line"><span class="line-in">상세페이지부터 자사몰 전체까지,</span></span><span class="line"><span class="line-in"><span class="hl">팔리는 화면</span>을 만듭니다.</span></span></h1>
       <p class="hero-sub">
         무엇을 먼저 보여줄지 정하는 일부터 시작해, 디자인과 코딩까지 이어서 만듭니다.
       </p>
@@ -696,8 +737,8 @@
           <h3>움직이는 사용 장면 GIF</h3>
           <p class="desc">견과가 그릇에 떨어지는 장면을 짧은 GIF로 만들었습니다. 정지 사진보다 먼저 눈이 가서, 스크롤하다 한 번 더 멈추게 됩니다.</p>
         </article>
+        <p class="work-note">일부 작업은 개인 포트폴리오용 비공식 리뉴얼 제안입니다.</p>
       </div>
-      <p class="work-note">일부 작업은 개인 포트폴리오용 비공식 리뉴얼 제안입니다.</p>
     </div>
   </section>
 
@@ -912,6 +953,10 @@
   </div>
 </footer>
 
+<button class="top-btn" id="topBtn" hidden type="button" aria-label="맨 위로 이동">↑</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 (function(){
   var header = document.getElementById('header');
@@ -950,64 +995,89 @@
     if(!e.matches) setMenu(false);
   });
 
-  /* scattered start positions for each block: x, y, rotate */
-  var scatter = [
-    [-150, -120, -6],
-    [ 170, -90,   5],
-    [-190,  30,  -4],
-    [ 190,  60,   6],
-    [-160, 150,   4],
-    [ 150, 190,  -5]
-  ];
+  /* ---------- top button ---------- */
+  var topBtn = document.getElementById('topBtn');
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: reducedMq.matches ? 'auto' : 'smooth' });
+  });
 
-  function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
-
-  function render(){
+  function onScrollState(){
     var y = window.scrollY || window.pageYOffset;
     header.classList.toggle('scrolled', y > 8);
+    var showTop = y > 600;
+    if(showTop && topBtn.hidden){ topBtn.hidden = false; topBtn.classList.add('show'); }
+    if(!showTop && !topBtn.hidden){ topBtn.hidden = true; topBtn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', onScrollState, { passive: true });
+  onScrollState();
 
-    /* On mobile (and with reduced motion) the assembly is shown finished:
-       the sticky scene does not fit a phone viewport without clipping. */
-    if(reducedMq.matches || mobileMq.matches){
-      blocks.forEach(function(b){ b.style.transform = ''; b.style.opacity = ''; });
-      playhead.style.opacity = '0';
-      steps.forEach(function(s){ s.classList.add('on'); });
-      return;
-    }
+  /* Finished state: reduced motion, mobile assembly, or GSAP unavailable.
+     Nothing is hidden in CSS, so content never depends on the CDN. */
+  function showFinished(){
+    blocks.forEach(function(b){ b.style.transform = ''; b.style.opacity = ''; });
+    playhead.style.opacity = '0';
+    steps.forEach(function(st){ st.classList.add('on'); });
+  }
 
-    /* assembly scene */
-    var rect = track.getBoundingClientRect();
-    var travel = track.offsetHeight - window.innerHeight;
-    var p = travel > 0 ? clamp(-rect.top / travel, 0, 1) : 1;
+  if(reducedMq.matches || typeof gsap === 'undefined'){
+    showFinished();
+    return;
+  }
+  if(typeof ScrollTrigger !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
-    var scale = stage.clientWidth < 560 ? 0.55 : 1;
-    blocks.forEach(function(b, i){
-      var t = clamp((p - i * 0.11) / 0.34, 0, 1);
-      var e = 1 - Math.pow(1 - t, 3);
-      var s = scatter[i] || [0,0,0];
-      var dx = s[0] * scale * (1 - e);
-      var dy = s[1] * scale * (1 - e);
-      var r = s[2] * (1 - e);
-      b.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg)';
-      b.style.opacity = String(0.25 + 0.75 * e);
+  /* 1) Hero: headline lines rise once, then sub copy and the two buttons. */
+  gsap.timeline({ defaults: { ease: 'power3.out' } })
+    .from('.hero-kicker', { y: 18, opacity: 0, duration: .7 })
+    .from('.hero h1 .line-in', { yPercent: 115, duration: .95, stagger: .13 }, '-=.4')
+    .from('.hero-sub', { y: 20, opacity: 0, duration: .7 }, '-=.5')
+    .from('.hero-cta .btn', { y: 16, opacity: 0, duration: .6, stagger: .09, clearProps: 'transform,opacity' }, '-=.45');
+
+  if(typeof ScrollTrigger === 'undefined'){ showFinished(); return; }
+
+  var mm = gsap.matchMedia();
+
+  /* 2) Work: bento cards stagger in once. Desktop only — phones get the
+     finished grid immediately, no scroll jank. */
+  mm.add('(min-width: 901px)', function(){
+    gsap.from('.work-item', {
+      y: 40, opacity: 0, duration: .85, ease: 'power3.out', stagger: .1,
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '.work-grid', start: 'top 82%', once: true }
     });
+  });
 
-    playhead.style.opacity = (p > 0.01 && p < 0.99) ? '1' : '0';
-    playhead.style.left = (p * 100).toFixed(2) + '%';
+  /* 3) Assembly: the existing tumbler scene, scrubbed by ScrollTrigger.
+     Desktop only; on mobile the finished page column is shown as-is. */
+  mm.add('(min-width: 901px)', function(){
+    var scatter = [
+      [-150, -120, -6], [170, -90, 5], [-190, 30, -4],
+      [190, 60, 6], [-160, 150, 4], [150, 190, -5]
+    ];
+    var scale = stage.clientWidth < 560 ? 0.55 : 1;
+    var tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: track, start: 'top top', end: 'bottom bottom', scrub: .6,
+        onUpdate: function(self){
+          var p = self.progress;
+          playhead.style.opacity = (p > 0.01 && p < 0.99) ? '1' : '0';
+          playhead.style.left = (p * 100).toFixed(2) + '%';
+          var active = p < 0.38 ? 0 : (p < 0.72 ? 1 : 2);
+          steps.forEach(function(st, i){ st.classList.toggle('on', i === active); });
+        }
+      }
+    });
+    blocks.forEach(function(b, i){
+      var sc = scatter[i] || [0, 0, 0];
+      tl.fromTo(b,
+        { x: sc[0] * scale, y: sc[1] * scale, rotation: sc[2], opacity: .25 },
+        { x: 0, y: 0, rotation: 0, opacity: 1, duration: .34, ease: 'power2.out' },
+        i * 0.11);
+    });
+    tl.to({}, { duration: .1 });
+    return function(){ showFinished(); };
+  });
 
-    var active = p < 0.38 ? 0 : (p < 0.72 ? 1 : 2);
-    steps.forEach(function(s, i){ s.classList.toggle('on', i === active); });
-  }
-
-  var ticking = false;
-  function onScroll(){
-    if(ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function(){ render(); ticking = false; });
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  render();
+  if(mobileMq.matches) showFinished();
 })();
 </script>
 </body>
